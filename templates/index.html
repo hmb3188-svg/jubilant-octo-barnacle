@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지금 뜨는 관심사</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --accent: #2563EB;
+    --amber: #D97706;
+    --green: #16A34A;
+    --red: #DC2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #60A5FA;
+      --amber: #FBBF24;
+      --green: #4ADE80;
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    background: #14181F linear-gradient(135deg, #1e293b 0%, #312e81 55%, #0f172a 100%) center / cover;
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-kicker {
+    font-size: 13px;
+    color: rgb(255 255 255 / .78);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    margin: 0;
+    font-size: 14px;
+    color: rgb(255 255 255 / .8);
+    line-height: 1.45;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .hero-meta {
+    font-size: 12px;
+    color: rgb(255 255 255 / .72);
+  }
+  .btn-hero {
+    appearance: none;
+    border: none;
+    background: #FFFFFF;
+    color: #111214;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn-hero:active { transform: scale(.97); }
+  .btn-hero[disabled] { opacity: .65; }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--quiet);
+    pointer-events: none;
+  }
+  .search-input {
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    border: none;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 38px 10px 40px;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--faint); }
+  .search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .clear-btn {
+    position: absolute;
+    right: 6px;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .clear-btn.show { display: inline-flex; }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none;
+    border: none;
+    background: var(--card);
+    color: var(--quiet);
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip-count {
+    font-size: 12px;
+    opacity: .75;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 6px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 10px 10px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .rank {
+    width: 26px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+  .rank.top { color: var(--accent); }
+  .row-link {
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .row-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .row-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .row-summary {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+  .star-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--faint);
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .star-btn:active { transform: scale(.92); }
+  .star-btn.saved { color: var(--amber); }
+
+  .empty {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+  }
+
+  .cta-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cta-link {
+    flex: 1;
+    min-width: 220px;
+    min-height: 48px;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    transition: transform 120ms ease-out;
+  }
+  .cta-link:active { transform: scale(.98); }
+
+  svg.glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 720px) {
+    .grid-wide {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-wide .card.full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#14181F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>window.initialData = {{ initial_data | tojson }};</script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="glyph-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+<symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+<symbol id="glyph-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+<symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="glyph-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+<symbol id="glyph-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+</svg>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div class="hero-kicker">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-trending-up"></use></svg>
+        <span>실시간 관심사 레이더</span>
+      </div>
+      <span class="hero-meta" id="heroCount">0개 주제 수집</span>
+    </div>
+    <h1 class="hero-title" id="heroTitle">불러오는 중...</h1>
+    <p class="hero-sub" id="heroSub">실시간 검색어·구글 트렌드·주요 뉴스·유튜브/SNS 화제를 한 번에 모아 보여드려요.</p>
+    <div class="hero-actions">
+      <span class="hero-meta" id="heroUpdated">열 때 자동 반영</span>
+      <button class="btn-hero" id="refreshBtn" type="button">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+        <span>새로고침</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="search-wrap">
+      <svg class="glyph search-icon" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input id="searchInput" class="search-input" type="search" placeholder="관심 키워드 검색 (예: AI, 부동산, 겨울, 주식)">
+      <button id="clearSearch" class="clear-btn" type="button" aria-label="검색어 지우기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div class="chips" id="filterChips"></div>
+  </section>
+
+  <main id="mainArea" class="grid-wide"></main>
+
+  <section class="cta-bar">
+    <a class="cta-link" href="prompt:지금 뜨는 관심사 앱에서 내가 저장한 키워드나 오늘의 인기 주제로 쇼츠 아이디어 짜줘">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-megaphone"></use></svg>
+      <span>이 관심사로 다온에게 쇼츠 아이디어 묻기</span>
+    </a>
+  </section>
+</div>
+
+<script>
+(function() {
+  let stateData = window.initialData || { search: [], news: [], social: [], global: [], counts: { search: 0, news: 0, social: 0, global: 0, total: 0 } };
+  let activeTab = sessionStorage.getItem("trend_tab") || "all";
+  let query = "";
+
+  const FAV_PREFIX = "fav:";
+
+  function isFav(id) {
+    return localStorage.getItem(FAV_PREFIX + id) !== null;
+  }
+
+  function toggleFav(item) {
+    const k = FAV_PREFIX + item.id;
+    if (localStorage.getItem(k) !== null) {
+      localStorage.removeItem(k);
+    } else {
+      localStorage.setItem(k, JSON.stringify({ title: item.title, source_label: item.source_label, url: item.url }));
+    }
+    render();
+  }
+
+  function getFavItems() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(FAV_PREFIX)) {
+        try {
+          const val = JSON.parse(localStorage.getItem(k));
+          out.push({
+            id: k.slice(FAV_PREFIX.length),
+            title: val.title || "",
+            source_label: val.source_label || "저장",
+            meta: "저장한 관심사",
+            summary: "",
+            url: val.url || "#",
+            rank: out.length + 1
+          });
+        } catch (e) {}
+      }
+    }
+    return out;
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/[&<>"']/g, function(c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function filterItems(list) {
+    if (!query) return list;
+    const q = query.toLowerCase();
+    return list.filter(function(it) {
+      return (it.title && it.title.toLowerCase().includes(q)) ||
+             (it.meta && it.meta.toLowerCase().includes(q)) ||
+             (it.summary && it.summary.toLowerCase().includes(q));
+    });
+  }
+
+  function renderHero() {
+    const top = (stateData.search && stateData.search[0]) || (stateData.news && stateData.news[0]);
+    const total = (stateData.counts && stateData.counts.total) || 0;
+    document.getElementById("heroCount").textContent = total + "개 주제";
+    document.getElementById("heroTitle").textContent = top ? ("1위 · " + top.title) : "지금 뜨는 관심사";
+    if (top && top.meta) {
+      document.getElementById("heroSub").textContent = top.meta + (top.summary ? " — " + top.summary : "");
+    }
+    if (stateData.refreshed_at) {
+      document.getElementById("heroUpdated").textContent = stateData.refreshed_at + " 기준";
+    }
+  }
+
+  function renderChips() {
+    const favCount = getFavItems().length;
+    const c = stateData.counts || { search: 0, news: 0, social: 0, global: 0, total: 0 };
+    const tabs = [
+      { id: "all", label: "전체", count: c.total || 0 },
+      { id: "search", label: "실시간 검색", count: c.search || 0 },
+      { id: "social", label: "유튜브·SNS", count: c.social || 0 },
+      { id: "news", label: "뉴스", count: c.news || 0 },
+      { id: "global", label: "글로벌", count: c.global || 0 },
+      { id: "saved", label: "저장함", count: favCount }
+    ];
+    const el = document.getElementById("filterChips");
+    el.innerHTML = tabs.map(function(t) {
+      return '<button type="button" class="chip ' + (activeTab === t.id ? "active" : "") + '" data-tab="' + t.id + '">' +
+        esc(t.label) + '<span class="chip-count">' + t.count + '</span></button>';
+    }).join("");
+    el.querySelectorAll(".chip").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        activeTab = btn.getAttribute("data-tab");
+        sessionStorage.setItem("trend_tab", activeTab);
+        render();
+      });
+    });
+  }
+
+  function renderSection(title, sub, items, fullWidth) {
+    const filtered = filterItems(items || []);
+    const cls = fullWidth ? "card full" : "card";
+    if (filtered.length === 0) {
+      return '<section class="' + cls + '"><div class="section-head"><h2 class="section-title">' + esc(title) +
+        '</h2><span class="section-sub">' + esc(sub) + '</span></div><div class="empty">표시할 항목이 없어요.</div></section>';
+    }
+    const rowsHtml = filtered.map(function(it, idx) {
+      const saved = isFav(it.id);
+      const rankNum = it.rank || (idx + 1);
+      const isTop = rankNum <= 3;
+      return '<div class="row">' +
+        '<div class="rank ' + (isTop ? "top" : "") + '">' + rankNum + '</div>' +
+        '<a class="row-link" href="' + esc(it.url || "#") + '" target="_blank" rel="noopener">' +
+          '<div class="row-title">' + esc(it.title) + '</div>' +
+          '<div class="row-meta"><span class="tag">' + esc(it.source_label) + '</span><span>' + esc(it.meta) + '</span></div>' +
+          (it.summary ? '<div class="row-summary">' + esc(it.summary) + '</div>' : '') +
+        '</a>' +
+        '<button type="button" class="star-btn ' + (saved ? "saved" : "") + '" data-id="' + esc(it.id) + '" aria-label="저장">' +
+          '<svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg>' +
+        '</button>' +
+      '</div>';
+    }).join("");
+    return '<section class="' + cls + '"><div class="section-head"><h2 class="section-title">' + esc(title) +
+      '</h2><span class="section-sub">' + esc(sub) + '</span></div><div class="list">' + rowsHtml + '</div></section>';
+  }
+
+  function renderMain() {
+    const main = document.getElementById("mainArea");
+    let html = "";
+    const allItems = [].concat(stateData.search || [], stateData.news || [], stateData.social || [], stateData.global || []);
+    const itemMap = {};
+    allItems.forEach(function(it) { itemMap[it.id] = it; });
+
+    if (activeTab === "all") {
+      html += renderSection("실시간 검색 · 구글 트렌드", "지금 가장 많이 찾는 키워드", stateData.search || [], false);
+      html += renderSection("글로벌 트렌드 · 해외 이슈", "미국 검색·뉴스·테크", stateData.global || [], false);
+      html += renderSection("유튜브 · SNS 화제", "영상·소셜 이슈", stateData.social || [], false);
+      html += renderSection("주요 뉴스 · IT", "오늘의 헤드라인", stateData.news || [], false);
+    } else if (activeTab === "search") {
+      html += renderSection("실시간 검색 · 구글 트렌드", "Signal · Google Trends KR", stateData.search || [], true);
+    } else if (activeTab === "global") {
+      html += renderSection("글로벌 트렌드 · 해외 이슈", "Google Trends US · Google News US · HN", stateData.global || [], true);
+    } else if (activeTab === "news") {
+      html += renderSection("주요 뉴스 · IT", "Google 뉴스 KR", stateData.news || [], true);
+    } else if (activeTab === "social") {
+      html += renderSection("유튜브 · SNS 화제", "유튜브·쇼츠·SNS·연예 이슈", stateData.social || [], true);
+    } else if (activeTab === "saved") {
+      const favs = getFavItems();
+      favs.forEach(function(it) { if (!itemMap[it.id]) itemMap[it.id] = it; });
+      html += renderSection("저장한 관심사", "별표 눌러 모아둔 키워드", favs, true);
+    }
+
+    main.innerHTML = html;
+    main.querySelectorAll(".star-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        const id = btn.getAttribute("data-id");
+        if (itemMap[id]) toggleFav(itemMap[id]);
+      });
+    });
+  }
+
+  function render() {
+    renderHero();
+    renderChips();
+    renderMain();
+  }
+
+  async function doRefresh() {
+    const btn = document.getElementById("refreshBtn");
+    btn.disabled = true;
+    try {
+      const res = await fetch("api/refresh");
+      if (res.ok) {
+        stateData = await res.json();
+        render();
+      }
+    } catch (e) {
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById("refreshBtn").addEventListener("click", doRefresh);
+
+  const searchInput = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("clearSearch");
+  searchInput.addEventListener("input", function() {
+    query = searchInput.value.trim();
+    clearBtn.classList.toggle("show", query.length > 0);
+    renderMain();
+  });
+  clearBtn.addEventListener("click", function() {
+    searchInput.value = "";
+    query = "";
+    clearBtn.classList.remove("show");
+    renderMain();
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") {
+      doRefresh();
+    }
+  });
+
+  render();
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}</script>
+</body>
+</html>

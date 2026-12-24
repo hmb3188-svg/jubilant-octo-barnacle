@@ -1,0 +1,8 @@
+{
+  "name": "지금 뜨는 관심사",
+  "short_name": "관심사",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#14181F"
+}
